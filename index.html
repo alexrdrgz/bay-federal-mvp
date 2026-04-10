@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bay Federal | Financial Literacy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --teal: #00897B;
+      --teal-light: #E0F2F1;
+      --teal-dark: #00695C;
+      --gold: #FFB300;
+      --gold-light: #FFF8E1;
+      --gray: #F5F5F5;
+      --text: #1A1A2E;
+      --muted: #757575;
+      --white: #FFFFFF;
+      --correct: #43A047;
+      --wrong: #E53935;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F0F4F4;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* SCREENS */
+    .screen { display: none; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ── WELCOME ── */
+    .welcome-header {
+      background: var(--teal);
+      padding: 40px 32px 32px;
+      text-align: center;
+      color: white;
+    }
+    .welcome-header .logo {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.85;
+      margin-bottom: 20px;
+    }
+    .welcome-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .welcome-header p {
+      font-size: 15px;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+    .welcome-body { padding: 28px 32px 32px; }
+    .feature-list { list-style: none; margin-bottom: 28px; }
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text);
+      padding: 8px 0;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-icon {
+      width: 36px; height: 36px;
+      background: var(--teal-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ── ONBOARDING ── */
+    .onboard-header {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      padding: 28px 28px 24px;
+      color: white;
+    }
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 8px;
+    }
+    .onboard-header h2 { font-size: 22px; font-weight: 800; line-height: 1.3; }
+    .onboard-header p { font-size: 14px; opacity: 0.8; margin-top: 6px; }
+    .onboard-body { padding: 24px 28px 28px; }
+    .option-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .option-btn {
+      border: 2px solid #E8E8E8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .option-btn:hover { border-color: var(--teal); background: var(--teal-light); }
+    .option-btn.selected { border-color: var(--teal); background: var(--teal-light); }
+    .option-emoji { font-size: 22px; }
+    .option-text strong { display: block; font-size: 15px; color: var(--text); }
+    .option-text span { font-size: 13px; color: var(--muted); }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar-wrap {
+      padding: 14px 28px 0;
+      background: white;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 6px;
+      background: #EAEAEA;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── QUIZ ── */
+    .quiz-header {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .quiz-topic {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    .quiz-header h2 { font-size: 19px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .quiz-body { padding: 20px 28px 24px; }
+    .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .choice-btn {
+      border: 2px solid #E8E8E8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--text);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-btn:hover:not(.locked) { border-color: var(--teal); background: var(--teal-light); }
+    .choice-letter {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: #F0F0F0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .choice-btn.selected .choice-letter { background: var(--teal); color: white; }
+    .choice-btn.selected { border-color: var(--teal); background: var(--teal-light); }
+    .choice-btn.correct { border-color: var(--correct); background: #F1F8F1; }
+    .choice-btn.correct .choice-letter { background: var(--correct); color: white; }
+    .choice-btn.wrong { border-color: var(--wrong); background: #FEF1F1; }
+    .choice-btn.wrong .choice-letter { background: var(--wrong); color: white; }
+    .choice-btn.locked { cursor: default; }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      display: none;
+      margin-bottom: 16px;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.good { background: #F1F8F1; color: #2E7D32; border: 1px solid #A5D6A7; }
+    .feedback-box.bad { background: #FEF1F1; color: #C62828; border: 1px solid #EF9A9A; }
+    .feedback-box strong { display: block; margin-bottom: 4px; }
+
+    /* ── DASHBOARD ── */
+    .dash-header {
+      background: linear-gradient(135deg, var(--teal) 0%, #004D40 100%);
+      padding: 32px 28px 28px;
+      color: white;
+      text-align: center;
+    }
+    .dash-avatar {
+      width: 60px; height: 60px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 14px;
+    }
+    .dash-header h2 { font-size: 22px; font-weight: 800; }
+    .dash-header p { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+    .xp-bar-wrap { margin-top: 16px; }
+    .xp-label { font-size: 12px; opacity: 0.75; margin-bottom: 6px; }
+    .xp-track { height: 8px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
+    .xp-fill { height: 100%; background: var(--gold); border-radius: 99px; width: 60%; }
+    .dash-body { padding: 20px 28px 28px; }
+    .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 12px; }
+    .badge-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .badge {
+      background: var(--gold-light);
+      border: 2px solid #FFD54F;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 4px;
+      font-size: 12px; font-weight: 700; color: #795548;
+      min-width: 72px;
+    }
+    .badge.locked { background: #F5F5F5; border-color: #E0E0E0; color: #BDBDBD; filter: grayscale(1); }
+    .badge span { font-size: 22px; }
+    .next-steps { display: flex; flex-direction: column; gap: 10px; }
+    .next-step-card {
+      border: 2px solid #E8E8E8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .next-step-card:hover { border-color: var(--teal); background: var(--teal-light); }
+    .next-step-card.done { border-color: var(--correct); background: #F1F8F1; cursor: default; }
+    .step-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .next-step-card.done .step-icon { background: #E8F5E9; }
+    .step-info strong { font-size: 14px; color: var(--text); display: block; }
+    .step-info span { font-size: 12px; color: var(--muted); }
+    .step-badge {
+      margin-left: auto;
+      background: var(--teal);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .next-step-card.done .step-badge { background: var(--correct); }
+
+    /* ── CERT ── */
+    .cert-wrap {
+      padding: 28px;
+      background: linear-gradient(160deg, #E0F2F1 0%, #FFF8E1 100%);
+    }
+    .cert-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 2px solid var(--gold);
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .cert-seal { font-size: 52px; margin-bottom: 8px; }
+    .cert-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .cert-card h2 { font-size: 22px; font-weight: 900; color: var(--teal-dark); margin: 8px 0 4px; }
+    .cert-card p { font-size: 15px; color: var(--muted); margin-bottom: 16px; }
+    .cert-divider { height: 1px; background: #F0E8C8; margin: 16px 0; }
+    .cert-meta { font-size: 13px; color: var(--muted); line-height: 1.8; }
+    .cert-name { font-size: 18px; font-weight: 800; color: var(--text); margin: 8px 0; }
+    .cert-issued { font-size: 12px; color: #BDBDBD; margin-top: 12px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--teal); color: white; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-primary:disabled { background: #B0BEC5; cursor: default; }
+    .btn-gold { background: var(--gold); color: #3E2723; }
+    .btn-gold:hover { background: #F9A825; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--teal);
+      border: 2px solid var(--teal);
+    }
+    .btn-ghost:hover { background: var(--teal-light); }
+    .btn-sm {
+      padding: 10px 20px;
+      font-size: 14px;
+      width: auto;
+      border-radius: 10px;
+    }
+
+    .hearts { display: flex; gap: 4px; }
+    .heart { font-size: 16px; transition: all 0.2s; }
+
+    /* ── STREAK ── */
+    .streak-banner {
+      background: var(--gold-light);
+      border-bottom: 2px solid #FFD54F;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #795548;
+    }
+
+    .slide-in {
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .confetti-emoji {
+      font-size: 32px;
+      animation: pop 0.4s ease;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .nav-back:hover { background: rgba(255,255,255,0.3); }
+
+    /* ── RESULTS ── */
+    .results-header {
+      padding: 32px 28px 24px;
+      text-align: center;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    .score-ring {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-weight: 900;
+      position: relative;
+    }
+    .score-ring.tier-low    { background: #FEF3E2; border: 4px solid #FFB300; color: #E65100; }
+    .score-ring.tier-mid    { background: #E3F2FD; border: 4px solid #1E88E5; color: #0D47A1; }
+    .score-ring.tier-high   { background: #E8F5E9; border: 4px solid #43A047; color: #1B5E20; }
+    .score-ring .score-num  { font-size: 26px; line-height: 1; }
+    .score-ring .score-den  { font-size: 12px; opacity: 0.7; }
+    .tier-label {
+      display: inline-block;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .tier-label.tier-low  { background: #FFF3E0; color: #E65100; }
+    .tier-label.tier-mid  { background: #E3F2FD; color: #0D47A1; }
+    .tier-label.tier-high { background: #E8F5E9; color: #2E7D32; }
+    .results-header h2 { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .results-header p  { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .results-body { padding: 20px 28px 28px; }
+    .rec-label {
+      font-size: 13px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin-bottom: 12px;
+    }
+    .module-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+    .module-card {
+      border: 2px solid #E8E8E8;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 14px;
+      transition: border-color 0.15s;
+    }
+    .module-card.enrolled { border-color: var(--correct); background: #F1F8F1; }
+    .module-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--teal-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .module-card.enrolled .module-icon { background: #E8F5E9; }
+    .module-info { flex: 1; min-width: 0; }
+    .module-info strong { font-size: 14px; color: var(--text); display: block; }
+    .module-info span   { font-size: 12px; color: var(--muted); line-height: 1.4; display: block; }
+    .module-xp {
+      font-size: 11px; font-weight: 700;
+      background: var(--teal-light); color: var(--teal-dark);
+      padding: 2px 7px; border-radius: 99px;
+      margin-top: 4px; display: inline-block;
+    }
+    .enroll-btn {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px; font-weight: 700;
+      border: 2px solid var(--teal);
+      background: white; color: var(--teal);
+      cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .enroll-btn:hover { background: var(--teal); color: white; }
+    .enroll-btn.done  { background: var(--correct); border-color: var(--correct); color: white; cursor: default; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- ══════════════ SCREEN: WELCOME ══════════════ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-header">
+      <div class="logo">Bay Federal Credit Union</div>
+      <h1>Level up your money skills</h1>
+      <p>A 5-minute guided journey built for real life.</p>
+    </div>
+    <div class="welcome-body">
+      <ul class="feature-list">
+        <li>
+          <div class="feature-icon">🎯</div>
+          <div><strong>Personalized path</strong><br><small style="color:var(--muted)">Based on where you actually are</small></div>
+        </li>
+        <li>
+          <div class="feature-icon">⚡</div>
+          <div><strong>Bite-sized lessons</strong><br><small style="color:var(--muted)">Quick wins, not textbooks</small></div>
+        </li>
+        <li>
+          <div class="feature-icon">🏅</div>
+          <div><strong>Earn badges + certificates</strong><br><small style="color:var(--muted)">Something to actually show for it</small></div>
+        </li>
+      </ul>
+      <button class="btn btn-primary" onclick="go('screen-onboard-1')">Get started — it's free</button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">No account required. No personal info collected.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: ONBOARD 1 ══════════════ -->
+  <div class="screen" id="screen-onboard-1">
+    <div class="onboard-header" style="position:relative">
+      <div class="step-label">Step 1 of 2</div>
+      <h2>How would you describe yourself?</h2>
+      <p>We'll personalize your learning path.</p>
+    </div>
+    <div class="onboard-body">
+      <div class="option-grid" id="age-options">
+        <button class="option-btn" onclick="selectOption(this, 'age-options', 'screen-onboard-2')">
+          <span class="option-emoji">🎒</span>
+          <div class="option-text"><strong>Student (under 18)</strong><span>Still in school, just getting started</span></div>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, 'age-options', 'screen-onboard-2')">
+          <span class="option-emoji">🎓</span>
+          <div class="option-text"><strong>Young adult (18–25)</strong><span>Starting out, building habits</span></div>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, 'age-options', 'screen-onboard-2')">
+          <span class="option-emoji">💼</span>
+          <div class="option-text"><strong>Adult (26+)</strong><span>Getting serious about finances</span></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: ONBOARD 2 ══════════════ -->
+  <div class="screen" id="screen-onboard-2">
+    <div class="onboard-header" style="position:relative">
+      <div class="step-label">Step 2 of 2</div>
+      <h2>What's your biggest money goal?</h2>
+      <p>Pick one — we'll start there.</p>
+    </div>
+    <div class="onboard-body">
+      <div class="option-grid" id="goal-options">
+        <button class="option-btn" onclick="selectOption(this, 'goal-options', 'screen-quiz')">
+          <span class="option-emoji">💰</span>
+          <div class="option-text"><strong>Start saving</strong><span>Build my first savings habit</span></div>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, 'goal-options', 'screen-quiz')">
+          <span class="option-emoji">💳</span>
+          <div class="option-text"><strong>Understand credit</strong><span>Build or improve my credit score</span></div>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, 'goal-options', 'screen-quiz')">
+          <span class="option-emoji">📊</span>
+          <div class="option-text"><strong>Budget better</strong><span>Make my money go further</span></div>
+        </button>
+        <button class="option-btn" onclick="selectOption(this, 'goal-options', 'screen-quiz')">
+          <span class="option-emoji">🚀</span>
+          <div class="option-text"><strong>Start investing</strong><span>Make my money work for me</span></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: QUIZ ══════════════ -->
+  <div class="screen" id="screen-quiz">
+    <div class="streak-banner">
+      <span>🔥</span> <span>Day 1 streak</span>
+      <div style="margin-left:auto" class="hearts">
+        <span class="heart" id="h1">❤️</span>
+        <span class="heart" id="h2">❤️</span>
+        <span class="heart" id="h3">❤️</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="q-count">Question 1 of 3</span>
+        <span id="q-xp">+30 XP available</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="quiz-progress" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-topic" id="quiz-topic">Savings Basics</div>
+      <h2 id="quiz-question">Loading...</h2>
+    </div>
+    <div class="quiz-body">
+      <div class="choices" id="choices"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+      <button class="btn btn-primary" id="check-btn" disabled onclick="checkAnswer()">Check</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: RESULTS ══════════════ -->
+  <div class="screen" id="screen-results">
+    <div class="results-header">
+      <div class="score-ring" id="score-ring">
+        <span class="score-num" id="score-num">0</span>
+        <span class="score-den">of 3</span>
+      </div>
+      <span class="tier-label" id="tier-label">—</span>
+      <h2 id="results-title">—</h2>
+      <p id="results-msg">—</p>
+    </div>
+    <div class="results-body">
+      <div class="rec-label">Recommended for you</div>
+      <div class="module-cards" id="module-cards"></div>
+      <button class="btn btn-primary" onclick="go('screen-dashboard')">Go to my dashboard →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: DASHBOARD ══════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <div class="dash-avatar">🌟</div>
+      <h2>Nice work!</h2>
+      <p>You earned <strong>30 XP</strong> in your first lesson</p>
+      <div class="xp-bar-wrap">
+        <div class="xp-label">Level 1 → 60 XP to Level 2</div>
+        <div class="xp-track"><div class="xp-fill"></div></div>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="section-title">Your Badges</div>
+      <div class="badge-row">
+        <div class="badge"><span>🎯</span>First Step</div>
+        <div class="badge locked"><span>💳</span>Credit Pro</div>
+        <div class="badge locked"><span>📊</span>Budgeter</div>
+        <div class="badge locked"><span>🚀</span>Investor</div>
+      </div>
+
+      <div class="section-title">Your Path</div>
+      <div class="next-steps">
+        <div class="next-step-card done">
+          <div class="step-icon">✅</div>
+          <div class="step-info">
+            <strong>Savings Basics</strong>
+            <span>3/3 complete</span>
+          </div>
+          <span class="step-badge done">Done</span>
+        </div>
+        <div class="next-step-card" onclick="go('screen-quiz')">
+          <div class="step-icon">💳</div>
+          <div class="step-info">
+            <strong>Credit Fundamentals</strong>
+            <span>What's a credit score?</span>
+          </div>
+          <span class="step-badge">+30 XP</span>
+        </div>
+        <div class="next-step-card">
+          <div class="step-icon">📊</div>
+          <div class="step-info">
+            <strong>Budget Bootcamp</strong>
+            <span>Unlock after Credit</span>
+          </div>
+          <span class="step-badge" style="background:#BDBDBD">Locked</span>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; display:flex; gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="go('screen-cert')">View Certificate</button>
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="go('screen-quiz')">Next lesson →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: CERT ══════════════ -->
+  <div class="screen" id="screen-cert">
+    <div class="cert-wrap">
+      <div class="cert-card slide-in">
+        <div class="cert-seal">🏅</div>
+        <div class="cert-label">Certificate of Completion</div>
+        <div class="cert-name">Savings Basics</div>
+        <p style="font-size:13px;color:var(--muted)">Awarded by Bay Federal Credit Union</p>
+        <div class="cert-divider"></div>
+        <div class="cert-meta">
+          <div>This certifies that</div>
+          <strong style="font-size:16px;color:var(--text)">Bay Federal Member</strong>
+          <div>has completed the <strong>Savings Basics</strong> module</div>
+          <div>with a passing score of <strong>100%</strong></div>
+        </div>
+        <div class="cert-issued">Issued April 9, 2026 · learn.bayfed.org</div>
+      </div>
+      <div style="padding: 20px 0 4px; display:flex; gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="go('screen-dashboard')">← Back</button>
+        <button class="btn btn-gold btn-sm" style="flex:1" onclick="alert('Download coming in v1!')">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+  const questions = [
+    {
+      topic: "Savings Basics",
+      q: "What's the general rule for how much of your income you should try to save each month?",
+      choices: ["5%", "10–20%", "50%", "Whatever's left over"],
+      correct: 1,
+      explain: "The 10–20% guideline is a solid starting point. Even 10% builds a real habit over time.",
+    },
+    {
+      topic: "Savings Basics",
+      q: "What is an 'emergency fund' designed to cover?",
+      choices: ["Vacations", "Unexpected expenses like job loss or car repairs", "Retirement", "Daily coffee"],
+      correct: 1,
+      explain: "An emergency fund acts as a financial safety net — most experts recommend 3–6 months of expenses.",
+    },
+    {
+      topic: "Savings Basics",
+      q: "Which account type typically earns more interest on your savings?",
+      choices: ["Checking account", "Mattress", "High-yield savings account", "Prepaid debit card"],
+      correct: 2,
+      explain: "High-yield savings accounts (HYSAs) earn significantly more interest than standard accounts — often 10–20x more.",
+    },
+  ];
+
+  const allModules = [
+    { id: 'savings-101',      icon: '💰', title: 'Savings 101',               desc: 'Build your first savings habit in 5 simple steps',      xp: 30, tier: 'low' },
+    { id: 'emergency-fund',   icon: '🛡️', title: 'Emergency Fund Basics',     desc: 'Why 3–6 months of expenses is your safety net',         xp: 25, tier: 'low' },
+    { id: 'budget-bootcamp',  icon: '📊', title: 'Budget Bootcamp',           desc: 'The 50/30/20 rule — made simple',                       xp: 40, tier: 'low' },
+    { id: 'credit-basics',    icon: '💳', title: 'Credit Fundamentals',       desc: "What a credit score is and how to start building one",  xp: 30, tier: 'mid' },
+    { id: 'debt-strategy',    icon: '🔗', title: 'Managing Debt',             desc: 'Avalanche vs. snowball — which strategy fits you',      xp: 35, tier: 'mid' },
+    { id: 'investing-intro',  icon: '🚀', title: 'Intro to Investing',        desc: 'Index funds, compound interest, and starting small',    xp: 50, tier: 'high' },
+    { id: 'credit-advanced',  icon: '📈', title: 'Advanced Credit Strategy',  desc: 'Utilization, score optimization, and rewards cards',    xp: 50, tier: 'high' },
+  ];
+
+  const tiers = {
+    low:  { cls: 'tier-low',  label: 'Building Foundations', title: "Let's start from the top.",      msg: "No worries — everyone starts somewhere. We picked the modules that'll make the biggest difference for you right now.", modules: ['savings-101','emergency-fund','budget-bootcamp'] },
+    mid:  { cls: 'tier-mid',  label: 'On Your Way',          title: "You've got the basics down.",    msg: "Solid start. You know the fundamentals — now let's fill in the gaps and level up your strategy.",                    modules: ['budget-bootcamp','credit-basics','debt-strategy'] },
+    high: { cls: 'tier-high', label: 'Money-Smart',          title: "Strong foundation. Let's grow.", msg: "You clearly know your stuff. Time to level up with advanced strategies that put your money to work.",                modules: ['credit-basics','investing-intro','credit-advanced'] },
+  };
+
+  let current = 0;
+  let selected = null;
+  let hearts = 3;
+  let score = 0;
+
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const next = document.getElementById(id);
+    next.classList.add('active');
+    next.classList.add('slide-in');
+    setTimeout(() => next.classList.remove('slide-in'), 400);
+
+    if (id === 'screen-quiz') {
+      current = 0;
+      hearts = 3;
+      score = 0;
+      loadQuestion();
+    }
+  }
+
+  function selectOption(btn, groupId, nextScreen) {
+    document.querySelectorAll(`#${groupId} .option-btn`).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    setTimeout(() => go(nextScreen), 280);
+  }
+
+  function loadQuestion() {
+    const q = questions[current];
+    selected = null;
+
+    document.getElementById('q-count').textContent = `Question ${current + 1} of ${questions.length}`;
+    document.getElementById('quiz-topic').textContent = q.topic;
+    document.getElementById('quiz-question').textContent = q.q;
+    document.getElementById('quiz-progress').style.width = `${(current / questions.length) * 100}%`;
+
+    const feedbackEl = document.getElementById('feedback-box');
+    feedbackEl.className = 'feedback-box';
+    feedbackEl.innerHTML = '';
+
+    const choicesEl = document.getElementById('choices');
+    choicesEl.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    q.choices.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-letter">${letters[i]}</span>${c}`;
+      btn.onclick = () => {
+        if (btn.classList.contains('locked')) return;
+        document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selected = i;
+        document.getElementById('check-btn').disabled = false;
+      };
+      choicesEl.appendChild(btn);
+    });
+
+    document.getElementById('check-btn').textContent = 'Check';
+    document.getElementById('check-btn').disabled = true;
+    document.getElementById('check-btn').onclick = checkAnswer;
+  }
+
+  function checkAnswer() {
+    if (selected === null) return;
+    const q = questions[current];
+    const buttons = document.querySelectorAll('.choice-btn');
+    const feedbackEl = document.getElementById('feedback-box');
+    const checkBtn = document.getElementById('check-btn');
+
+    buttons.forEach(b => b.classList.add('locked'));
+    buttons[q.correct].classList.add('correct');
+
+    if (selected === q.correct) {
+      score++;
+      feedbackEl.className = 'feedback-box good show';
+      feedbackEl.innerHTML = `<strong>✅ That's right!</strong>${q.explain}`;
+    } else {
+      buttons[selected].classList.add('wrong');
+      feedbackEl.className = 'feedback-box bad show';
+      feedbackEl.innerHTML = `<strong>❌ Not quite.</strong>${q.explain}`;
+      hearts = Math.max(0, hearts - 1);
+      updateHearts();
+    }
+
+    checkBtn.textContent = current < questions.length - 1 ? 'Continue →' : 'See my results →';
+    checkBtn.disabled = false;
+    checkBtn.onclick = nextQuestion;
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current >= questions.length) {
+      document.getElementById('quiz-progress').style.width = '100%';
+      setTimeout(() => showResults(), 300);
+    } else {
+      loadQuestion();
+    }
+  }
+
+  function showResults() {
+    const tierKey = score <= 1 ? 'low' : score === 2 ? 'mid' : 'high';
+    const tier = tiers[tierKey];
+
+    // Score ring
+    const ring = document.getElementById('score-ring');
+    ring.className = `score-ring ${tier.cls}`;
+    document.getElementById('score-num').textContent = score;
+
+    // Tier label + copy
+    const lbl = document.getElementById('tier-label');
+    lbl.className = `tier-label ${tier.cls}`;
+    lbl.textContent = tier.label;
+    document.getElementById('results-title').textContent = tier.title;
+    document.getElementById('results-msg').textContent = tier.msg;
+
+    // Module cards
+    const container = document.getElementById('module-cards');
+    container.innerHTML = '';
+    tier.modules.forEach(id => {
+      const m = allModules.find(x => x.id === id);
+      if (!m) return;
+      const card = document.createElement('div');
+      card.className = 'module-card';
+      card.innerHTML = `
+        <div class="module-icon">${m.icon}</div>
+        <div class="module-info">
+          <strong>${m.title}</strong>
+          <span>${m.desc}</span>
+          <span class="module-xp">+${m.xp} XP</span>
+        </div>
+        <button class="enroll-btn" onclick="enroll(this, '${m.id}')">Enroll</button>
+      `;
+      container.appendChild(card);
+    });
+
+    go('screen-results');
+  }
+
+  function enroll(btn, moduleId) {
+    btn.textContent = '✓ Enrolled!';
+    btn.classList.add('done');
+    btn.closest('.module-card').classList.add('enrolled');
+  }
+
+  function updateHearts() {
+    const ids = ['h1','h2','h3'];
+    ids.forEach((id, i) => {
+      document.getElementById(id).textContent = i < hearts ? '❤️' : '🖤';
+    });
+  }
+</script>
+
+</body>
+</html>
